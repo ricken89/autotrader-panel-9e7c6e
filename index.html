@@ -1,0 +1,525 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="refresh" content="60"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0f172a">
+<title>AutoTrader</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#111827;--mut:#6b7280;--line:#e5e7eb;--ok:#047857;--okbg:#d1fae5;--bad:#b91c1c;--badbg:#fee2e2;--t:#059669;--s:#dc2626;--n:#9ca3af}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--fg:#e5e7eb;--mut:#94a3b8;--line:#1f2a40;--ok:#6ee7b7;--okbg:#064e3b;--bad:#fca5a5;--badbg:#7f1d1d;--t:#34d399;--s:#f87171;--n:#64748b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:720px;margin:auto}
+h1{margin:0 0 6px;font-size:24px}h2{margin:0;font-size:20px}h3{font-size:14px;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}h4{margin:10px 0 4px;font-size:13px}
+.top{margin-bottom:12px}.sub{color:var(--mut);margin:6px 0;font-size:14px}.note{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badge,.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;display:inline-block}
+.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}.muted{background:var(--line);color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grid div{background:var(--bg);border-radius:10px;padding:10px}
+.grid span{display:block;font-size:12px;color:var(--mut)}.grid b{font-size:18px}.pos{color:var(--t)}.neg{color:var(--s)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.bar i{display:block}
+.t{background:var(--t)}.s{background:var(--s)}.n{background:var(--n)}
+.legend{font-size:13px;color:var(--mut)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px}
+.verdict{font-size:14px;border-left:3px solid var(--line);padding-left:10px}
+.ticket{background:var(--bg);border-radius:10px;padding:10px}.risk{border-radius:10px;padding:10px;font-size:14px}
+.news{padding-left:18px;margin:6px 0}.news li{margin:6px 0}.news a{color:inherit}.news small{display:block;color:var(--mut)}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mut);font-size:14px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+a.btn{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:10px;background:var(--t);color:#fff;font-weight:600;text-decoration:none}
+a.btn.ghost{background:transparent;color:var(--s);border:1px solid var(--s)}
+footer{color:var(--mut);font-size:12px;margin:20px 0 40px}
+</style></head><body><header class="top"><h1>AutoTrader</h1><span class="pill muted">Giełda zamknięta · otwarcie 2026-12-28 09:30 NY</span><p id="scanage" class="risk muted" data-utc="2026-12-24T17:52:38Z" data-from="09:50" data-to="15:30">Ostatni udany skan: <b>2026-12-24 12:52</b> NY <span id="scanmin"></span></p><p class="sub">Ostatni przebieg: 2026-12-25 18:32 czasu NY (<span id="pl"></span> w Polsce) · strona odświeża się co minutę</p></header><p class="note">Poza sesją nic nie jest skanowane. Poniżej wynik ostatniego przebiegu.</p><section class="card"><header><h2>Automat</h2><span class="badge bad">TYLKO OBSERWACJA: H1 odrzucona</span></header><p class="sub">Zlecenie idzie tylko gdy: strategia przeszła walidację, kill switch nie zadziałał, kontrola ryzyka da PASS i wszystkie 8 bramek jest zielonych. Wtedy serwer sam składa zlecenie ze stopem i celem (max 1 dziennie), a o 15:40 NY sam zamyka otwarte pozycje.</p><p class="sub">Dziś jeszcze nic nie zrobił.</p></section><section class="card"><header><h2>Bezpieczeństwo</h2><span class="badge ok">kill switch: OK</span></header><div class="grid"><div><span>Kapitał strategii (od 2026-12-14)</span><b>$1,000.00</b></div><div><span>Szczyt</span><b>$1,000.00</b></div><div><span>Spadek od szczytu (limit 8%)</span><b>0.0%</b></div><div><span>Dziś (limit −2%)</span><b>0.0%</b></div></div><p class="sub">Ryzyko na transakcję max 1% kapitału ($10.00), max 1 transakcja dziennie, bez dźwigni, tylko PAPER.</p></section><section class="card"><header><h2>Strategia</h2><span class="badge bad">H1: odrzucona</span></header><p class="sub">Wybicie z zakresu otwarcia (ORB 15 min) na plynnych spolkach z USA w trendzie wzrostowym daje przewage po kosztach.</p><p class="sub">Strategia bez udowodnionej przewagi nie handluje. Automat tylko obserwuje i zapisuje sygnały.</p><p class="sub">Test 2026-12-13 19:51 UTC: najlepszy wariant nie przeszedl progow na dev: profit factor 1.03 &lt; 1.2</p><table><tr><th>Wariant (dane dev)</th><th>Transakcje</th><th>PF</th><th>Spadek</th></tr><tr><td>A: stop polowa zakresu, cel 2R</td><td>67</td><td>0.491</td><td>11.71%</td></tr><tr><td>B: stop dol zakresu, cel 2R</td><td>67</td><td>0.732</td><td>5.22%</td></tr><tr><td>C: stop polowa, cel 1.5R</td><td>67</td><td>0.443</td><td>12.02%</td></tr><tr><td>D: stop polowa, cel 2R, wolumen 1.5x</td><td>60</td><td>1.03</td><td>2.74%</td></tr></table><p class="sub">Próg odrzucenia: profit factor poniżej 1,2 albo spadek powyżej 10%.</p></section><section class="card"><header><h2>Dziennik wyników</h2><span class="badge muted">od 2026-10-23</span></header><div class="grid"><div><span>Transakcje</span><b>12</b></div><div><span>Trafione (zysk)</span><b>2 z 12 · 17%</b></div><div><span>Wynik łączny</span><b class="neg">−$427.62</b></div><div><span>Średnio na transakcję</span><b>-3.49 R</b></div><div><span>Profit factor</span><b>0.02</b></div><div><span>Maks. spadek (na $1000)</span><b>42.76%</b></div></div><p class="sub">Cel 1 · stop 5 · zamknięte przed końcem 6 · otwarte 0. R = wynik w jednostkach ryzyka (+1 R = zysk równy zaplanowanej stracie). Ceny z historii wykonania w Alpaca.</p><p class="sub">Za mało transakcji na ocenę: potrzeba kilkudziesięciu (jest 12).</p><table><tr><th>Dzień</th><th>Spółka</th><th>Wejście → wyjście</th><th>Wynik</th></tr><tr><td>12-03</td><td>ANT<br><small>stop</small></td><td>$120.36 → $118.41</td><td class="neg">−$11.75<br><small>-1.00 R</small></td></tr><tr><td>12-02</td><td>UNH<br><small>stop</small></td><td>$357.77 → $354.09</td><td class="neg">−$7.36<br><small>-1.07 R</small></td></tr><tr><td>11-13</td><td>UNH<br><small>cel</small></td><td>$408.39 → $413.95</td><td class="pos">+$5.56<br><small>+2.15 R</small></td></tr><tr><td>11-10</td><td>V<br><small>stop</small></td><td>$423.05 → $419.67</td><td class="neg">−$3.38<br><small>-4.97 R</small></td></tr><tr><td>11-06</td><td>INTC<br><small>zamknięte przed końcem</small></td><td>$56.66 → $55.95</td><td class="neg">−$9.24<br><small>-0.66 R</small></td></tr><tr><td>11-04</td><td>KO<br><small>zamknięte przed końcem</small></td><td>$96.25 → $95.61</td><td class="neg">−$4.47<br><small>-0.77 R</small></td></tr><tr><td>11-03</td><td>NFLX<br><small>zamknięte przed końcem</small></td><td>$62.89 → $63.35</td><td class="pos">+$5.06<br><small>+1.24 R</small></td></tr><tr><td>10-30</td><td>WMT<br><small>stop</small></td><td>$123.96 → $123.32</td><td class="neg">−$3.84<br><small>-1.03 R</small></td></tr><tr><td>10-29</td><td>LNG<br><small>zamknięte przed końcem</small></td><td>$317.23 → $274.99</td><td class="neg">−$84.49<br><small>-8.86 R</small></td></tr><tr><td>10-28</td><td>IREN<br><small>zamknięte przed końcem</small></td><td>$28.32 → $20.45</td><td class="neg">−$204.68<br><small>-10.57 R</small></td></tr><tr><td>10-27</td><td>LRCX<br><small>zamknięte przed końcem</small></td><td>$240.43 → $204.60</td><td class="neg">−$107.50<br><small>-15.16 R</small></td></tr><tr><td>10-26</td><td>BA<br><small>stop</small></td><td>$188.58 → $188.07</td><td class="neg">−$1.53<br><small>-1.24 R</small></td></tr></table></section><section class="card"><header><h2>Konto Alpaca</h2><span class="badge muted">PAPER</span></header><div class="grid"><div><span>Kapitał</span><b>$99,573.30</b></div><div><span>Dziś</span><b class="pos">+$0.00</b></div><div><span>Gotówka</span><b>$99,573.30</b></div><div><span>Pozycje</span><b>0</b></div></div></section><section class="card"><h2>Dziennik decyzji</h2><p class="sub">Każda decyzja automatu, także odrzucone i błędy.</p><table><tr><th>Kiedy (UTC)</th><th>Spółka</th><th>Decyzja</th></tr><tr><td>12-24 17:54</td><td>AVGO</td><td><b>odrzucone</b><br><small>Ryzyko zablokowało zlecenie</small></td></tr><tr><td>12-24 17:54</td><td>COST</td><td><b>odrzucone</b><br><small>Budżet odmówił zlecenia</small></td></tr><tr><td>12-24 17:37</td><td>NFLX</td><td><b>odrzucone</b><br><small>Ryzyko zablokowało zlecenie</small></td></tr><tr><td>12-24 17:37</td><td>NOW</td><td><b>odrzucone</b><br><small>Ryzyko zablokowało zlecenie</small></td></tr><tr><td>12-24 17:37</td><td>AVGO</td><td><b>odrzucone</b><br><small>Ryzyko zablokowało zlecenie</small></td></tr><tr><td>12-24 17:25</td><td>NFLX</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 72 min (limit 15)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 17:25</td><td>NOW</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 52 min (limit 15)<br>trend: cena 80.15 vs SMA20 82.55 (spada)<br>spread: spread 2.093% (max 0.15%)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 17:25</td><td>AVGO</td><td><b>odrzucone przez bramki</b><br><small>spread: spread 0.404% (max 0.15%)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 17:07</td><td>NFLX</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 57 min (limit 15)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 17:07</td><td>IONQ</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 47 min (limit 15)</small></td></tr><tr><td>12-24 17:07</td><td>NOW</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 37 min (limit 15)<br>trend: cena 80.12 vs SMA20 82.55 (spada)<br>spread: spread 2.005% (max 0.15%)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 16:54</td><td>NFLX</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 42 min (limit 15)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 16:54</td><td>IONQ</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 32 min (limit 15)</small></td></tr><tr><td>12-24 16:54</td><td>NOW</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 22 min (limit 15)<br>trend: cena 80.00 vs SMA20 82.54 (spada)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 16:37</td><td>ANT</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 42 min (limit 15)<br>spread: spread 0.836% (max 0.15%)<br>newsy: wazne newsy: deal, earnings</small></td></tr><tr><td>12-24 16:37</td><td>NFLX</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 27 min (limit 15)<br>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 16:37</td><td>IONQ</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 17 min (limit 15)</small></td></tr><tr><td>12-24 16:24</td><td>ANT</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 27 min (limit 15)<br>newsy: wazne newsy: deal, earnings</small></td></tr><tr><td>12-24 16:24</td><td>NFLX</td><td><b>odrzucone przez bramki</b><br><small>newsy: wazne newsy: earnings</small></td></tr><tr><td>12-24 16:24</td><td>IONQ</td><td><b>sygnal bez zlecenia</b><br><small>TYLKO OBSERWACJA: strategia H1 odrzucona</small></td></tr><tr><td>12-24 16:07</td><td>LLY</td><td><b>odrzucone</b><br><small>Budżet odmówił zlecenia</small></td></tr><tr><td>12-24 16:07</td><td>NBIS</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 32 min (limit 15)<br>spread: spread 15.800% (max 0.15%)</small></td></tr><tr><td>12-24 16:07</td><td>BAC</td><td><b>odrzucone</b><br><small>Budżet odmówił zlecenia</small></td></tr><tr><td>12-24 15:55</td><td>LLY</td><td><b>odrzucone</b><br><small>Budżet odmówił zlecenia</small></td></tr><tr><td>12-24 15:55</td><td>NBIS</td><td><b>odrzucone przez bramki</b><br><small>swiezosc danych: sygnal sprzed 17 min (limit 15)<br>spread: spread 17.587% (max 0.15%)</small></td></tr></table></section><section class="card"><h2>Skaner</h2><p class="sub">42 wykresów przebiło zakres otwarcia (sprawdzono 987 z 5901, dane 2026-12-24 12:52 ET). Spełnienie reguły to nie rekomendacja kupna.</p><details><summary>Pokaż listę</summary><table><tr><th>Spółka</th><th>Wybicie</th><th>Cena</th><th>Nad</th></tr><tr><td>AMD</td><td>9:50 AM</td><td>$489.07</td><td>0.01%</td></tr><tr><td>ANET</td><td>9:50 AM</td><td>$234.24</td><td>0.19%</td></tr><tr><td>DELL</td><td>9:50 AM</td><td>$367.83</td><td>0.57%</td></tr><tr><td>GEV</td><td>9:50 AM</td><td>$819.29</td><td>0.06%</td></tr><tr><td>JPM</td><td>9:50 AM</td><td>$311.22</td><td>0.01%</td></tr><tr><td>MSTR</td><td>9:50 AM</td><td>$64.18</td><td>0.07%</td></tr><tr><td>NVDA</td><td>9:50 AM</td><td>$143.21</td><td>0.6%</td></tr><tr><td>SMCI</td><td>9:50 AM</td><td>$27.96</td><td>0.8%</td></tr><tr><td>BABA</td><td>9:55 AM</td><td>$85.75</td><td>0.03%</td></tr><tr><td>COHR</td><td>9:55 AM</td><td>$259.99</td><td>0.39%</td></tr><tr><td>CRWD</td><td>9:55 AM</td><td>$261.50</td><td>0.19%</td></tr><tr><td>MA</td><td>9:55 AM</td><td>$681.41</td><td>0.11%</td></tr><tr><td>ORCL</td><td>9:55 AM</td><td>$120.67</td><td>0.08%</td></tr><tr><td>PANW</td><td>9:55 AM</td><td>$505.42</td><td>0.12%</td></tr><tr><td>PLTR</td><td>9:55 AM</td><td>$209.36</td><td>0.01%</td></tr><tr><td>SKHY</td><td>9:55 AM</td><td>$127.17</td><td>0.02%</td></tr><tr><td>SNOW</td><td>9:55 AM</td><td>$297.52</td><td>0.51%</td></tr><tr><td>AAPL</td><td>10:00 AM</td><td>$343.89</td><td>0.02%</td></tr><tr><td>AMAT</td><td>10:00 AM</td><td>$302.33</td><td>0.14%</td></tr><tr><td>INTC</td><td>10:00 AM</td><td>$58.16</td><td>0.22%</td></tr><tr><td>KO</td><td>10:00 AM</td><td>$93.96</td><td>0.02%</td></tr><tr><td>MP</td><td>10:00 AM</td><td>$38.70</td><td>0.81%</td></tr><tr><td>TSM</td><td>10:00 AM</td><td>$352.62</td><td>0.04%</td></tr><tr><td>UNH</td><td>10:00 AM</td><td>$349.35</td><td>0.06%</td></tr><tr><td>BMNR</td><td>10:05 AM</td><td>$13.74</td><td>0.33%</td></tr><tr><td>COIN</td><td>10:05 AM</td><td>$101.72</td><td>0.39%</td></tr><tr><td>CVX</td><td>10:05 AM</td><td>$209.75</td><td>0.04%</td></tr><tr><td>IBM</td><td>10:05 AM</td><td>$283.86</td><td>0.04%</td></tr><tr><td>V</td><td>10:05 AM</td><td>$446.32</td><td>0.01%</td></tr><tr><td>WMT</td><td>10:10 AM</td><td>$124.11</td><td>0.05%</td></tr><tr><td>XOM</td><td>10:10 AM</td><td>$160.20</td><td>0.04%</td></tr><tr><td>NET</td><td>10:20 AM</td><td>$398.86</td><td>0.09%</td></tr><tr><td>CAT</td><td>10:25 AM</td><td>$590.34</td><td>0.01%</td></tr><tr><td>LLY</td><td>10:30 AM</td><td>$1,345.32</td><td>0.04%</td></tr><tr><td>NBIS</td><td>10:35 AM</td><td>$97.58</td><td>0.46%</td></tr><tr><td>GS</td><td>10:50 AM</td><td>$821.25</td><td>0.1%</td></tr><tr><td>ANT</td><td>10:55 AM</td><td>$160.18</td><td>0.05%</td></tr><tr><td>NFLX</td><td>11:10 AM</td><td>$65.64</td><td>0.05%</td></tr><tr><td>NOW</td><td>11:30 AM</td><td>$80.18</td><td>0.06%</td></tr><tr><td>AVGO</td><td>12:10 PM</td><td>$401.03</td><td>0.17%</td></tr><tr><td>COST</td><td>12:25 PM</td><td>$1,051.64</td><td>0.0%</td></tr><tr><td>GOOGL</td><td>12:50 PM</td><td>$293.20</td><td>0.01%</td></tr></table></details></section><p class="note">Najświeższe wybicia przeszły cały łańcuch skilli. Decyzja o zleceniu należy do Ciebie.</p><article class="card"><header><h2>GOOGL</h2><span class="badge muted">CZEKA NA SYGNAŁ</span></header><p class="sub">Setup wygasł · poziom $293.16</p><h3>Newsy (24 h)</h3><p class="sub">Kurs $293.36 (+1.36% vs wczoraj)</p><ul class="news"><li><a href="https://finance.yahoo.com/technology/ai/articles/dan-ives-sees-38-upside-173844265.html?.tsrc=rss" target="_blank" rel="noopener">Dan Ives Sees 38% Upside for Alphabet Stock on AI Chip Growth</a><small>17:38 UTC</small></li><li><a href="https://finance.yahoo.com/technology/ai/articles/dan-ives-bold-google-stock-173828266.html?.tsrc=rss" target="_blank" rel="noopener">Dan Ives&#x27; Bold Google Stock Forecast Hinges on Two Bets</a><small>17:38 UTC · earnings</small></li><li><a href="https://finance.yahoo.com/technology/ai/articles/alphabet-stock-dan-ives-sees-173821249.html?.tsrc=rss" target="_blank" rel="noopener">Alphabet Stock: Dan Ives Sees $400 Ahead as Google&#x27;s AI Chip Business Takes Off</a><small>17:38 UTC</small></li><li><a href="https://www.trefis.com/stock/komp/articles/638374/how-long-has-state-street-s-komp-etf-taken-to-recover/2026-12-24?.tsrc=rss" target="_blank" rel="noopener">How Long Has The KOMP ETF Taken To Recover?</a><small>16:45 UTC</small></li><li><a href="https://www.trefis.com/stock/msft/articles/638431/microsoft-has-more-demand-than-it-can-supply/2026-12-24?.tsrc=rss" target="_blank" rel="noopener">Microsoft Has More Demand Than It Can Supply</a><small>16:35 UTC</small></li></ul><details><summary>Pełne wyniki każdego kroku</summary><h4>Newsy</h4><pre>{
+  &quot;checked&quot;: &quot;2026-12-24T17:54:54.243785+00:00&quot;,
+  &quot;moves&quot;: [
+    {
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;price&quot;: 293.36,
+      &quot;prev_close&quot;: 289.42,
+      &quot;pct&quot;: 1.36,
+      &quot;time&quot;: &quot;2026-12-24T17:54:53+00:00&quot;,
+      &quot;moving&quot;: false
+    }
+  ],
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;rss:43fdfbbe-5281-3236-b83a-450d78f16341&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;Dan Ives Sees 38% Upside for Alphabet Stock on AI Chip Growth&quot;,
+      &quot;summary&quot;: &quot;Google&#x27;s custom chips are becoming a business in their own right.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/dan-ives-sees-38-upside-173844265.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:38:44+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:b1a62c74-1452-337d-872e-b52a56b890a2&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;Dan Ives&#x27; Bold Google Stock Forecast Hinges on Two Bets&quot;,
+      &quot;summary&quot;: &quot;Google&#x27;s custom AI chips are becoming a business themselves.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/dan-ives-bold-google-stock-173828266.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:38:28+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;earnings&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:98bb7764-f88e-3f65-8b10-e4c804a01f09&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;Alphabet Stock: Dan Ives Sees $400 Ahead as Google&#x27;s AI Chip Business Takes Off&quot;,
+      &quot;summary&quot;: &quot;Dan Ives Sees a Powerful New Growth Engine for Alphabet Beyond Google Search&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/alphabet-stock-dan-ives-sees-173821249.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:38:21+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:3e7d7c2e-2d4c-38c5-a59e-3c04cfa2f46e&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;How Long Has The KOMP ETF Taken To Recover?&quot;,
+      &quot;summary&quot;: &quot;At Wednesday&#x27;s close, the State Street SPDR S&amp;P Kensho New Economies Composite ETF (KOMP) sat about 20% below its highest close of the past 12 months, set in early June, counting dividends. For a buyer the record is mixed, because after past drops this deep the fund was higher a year later a little less often than usual, and the ones that went wrong took years to make back.&quot;,
+      &quot;link&quot;: &quot;https://www.trefis.com/stock/komp/articles/638374/how-long-has-state-street-s-komp-etf-taken-to-recover/2026-12-24?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:45:05+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:8fe96dae-db6c-32e1-a5ba-bcdfa1e11088&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;Microsoft Has More Demand Than It Can Supply&quot;,
+      &quot;summary&quot;: &quot;The usual question about Microsoft stock is whether companies will keep paying for AI. Microsoft&#x27;s own figures point to a different limit. Contracts that customers have signed but Microsoft has not yet delivered grew in value by 73% over the year to September. On its October 28 call, management said customer demand still exceeds the supply it can offer. We think the rise, if it comes, depends on how fast Microsoft can build.&quot;,
+      &quot;link&quot;: &quot;https://www.trefis.com/stock/msft/articles/638431/microsoft-has-more-demand-than-it-can-supply/2026-12-24?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:35:28+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:7c4631c6-cb15-3a77-aa35-6c6b6a4bbcbd&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;Anthropic\u2019s Claude Opus 5.6 Beats Google\u2019s Gemini On DualEntry Accounting AI Benchmark \u2014 ANT Stock Hits New High&quot;,
+      &quot;summary&quot;: &quot;Claude Opus 5.6 completed 93 of 101 accounting tasks and posted the highest consistency score of the 39 models tested, according to DualEntry.&quot;,
+      &quot;link&quot;: &quot;https://stocktwits.com/news-articles/markets/equity/anthropic-s-claude-opus-5-6-beats-google-s-gemini-on-dual-entry-accounting-ai-benchmark-ant-stock-hits-new-high/cNdkzsNRaJ1?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:24:41+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:24d83061-9888-3e3d-bb5e-4f3c8f993552&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;A $21 Billion Fund Has 45% of Its Stock Portfolio in Alphabet. The Stock Has Slid 15% Since Sept. 30&quot;,
+      &quot;summary&quot;: &quot;Key TakeawaysA $21 billion fund had 45% of its 13F stocks in Alphabet at Sept. 30, worth $1.&quot;,
+      &quot;link&quot;: &quot;https://www.tikr.com/blog/a-21-billion-fund-has-45-of-its-stock-portfolio-in-alphabet-the-stock-has-slid-15-since-sept-30?ref=yahoofinance&amp;tlnk=yf-261224-w75hx3gm&amp;.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:23:36+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;GOOGL&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:7f9d393e-40ab-337f-9f9c-e941c3cb6d71&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;GOOGL&quot;,
+      &quot;title&quot;: &quot;TeraWulf (WULF) Shares Climbed, What Is Behind The Latest Attention?&quot;,
+      &quot;summary&quot;: &quot;Why TeraWulf\u2019s CB-4 milestone matters for investors TeraWulf (WULF) just flipped the switch on CB-4 at its Lake Mariner campus, a 168 MW AI data center for Anthropic that brings contracted lease revenue, fresh Google credit support and added balance sheet flexibility. The fresh CB-4 milestone lands at a tricky moment for TeraWulf\u2019s stock. The 1-day share price return of 5.65% and 7-day gain of 4.17% come after a 90-day share price decline of 35.67% and a year-to-date drop o</pre><h4>Wejscie</h4><pre>GOOGL  Thu 2026-12-24 12:54 ET  opening-range breakout (15-minute range) on 5-minute bars (Yahoo, free, can lag), data to 12:54:53
+Opening range 9:30-9:45: high $293.16, low $290.90 (3 of 3 bars).
+EXPIRED  no close above the range high $293.16 by 12:30, the last time for a new entry (1:00 p.m. early close today).
+No entry on this setup today. Nothing was placed.
+Early close today at 1:00 p.m. (Christmas Eve): no new entries after 12:30.
+Wrote trader/entry.json (status expired).</pre></details></article><article class="card"><header><h2>COST</h2><span class="badge bad">STOP: Budżet odmówił zlecenia</span></header><p class="sub">Sygnał 12:25 PM po $1,051.64 · poziom $1,051.60</p><div class="grid"><div><span>Wejście</span><b>$1,051.64</b></div><div><span>Stop</span><b class="neg">$1,049.87</b></div><div><span>Cel (2.0R)</span><b class="pos">$1,055.18</b></div><div><span>Ryzyko / akcję</span><b>$1.77</b></div></div><p class="risk bad">Powód: No order: one share of COST costs $1,053.09, more than your position cap limit (75% of $1,000 = $750 / 1053.09). No order.</p><h3>Newsy (24 h)</h3><p class="sub">Kurs $1,053.09 (+0.62% vs wczoraj)</p><ul class="news"><li><a href="https://www.trefis.com/stock/iusv/articles/638338/ishares-value-etf-iusv-over-10-years-what-100-000-became/2026-12-24?.tsrc=rss" target="_blank" rel="noopener">Value ETF IUSV Nearly Tripled $100,000 In 10 Years</a><small>17:00 UTC · capital</small></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/dollar-tree-stock-rises-30-132100924.html?.tsrc=rss" target="_blank" rel="noopener">Dollar Tree Stock Rises 30% in 3 Months: What&#x27;s Next for Investors?</a><small>13:21 UTC</small></li><li><a href="https://www.marketbeat.com/articles/3-stocks-that-deserve-a-spot-on-wall-streets-nice-list/?utm_source=yahoofinance&amp;utm_medium=yahoofinance&amp;.tsrc=rss" target="_blank" rel="noopener">3 Stocks That Deserve a Spot on Wall Street’s Nice List</a><small>13:10 UTC · earnings</small></li><li><a href="https://247wallst.com/investing/2026/12/24/shareholder-lawsuit-alleges-jeff-bezos-sold-nearly-37-billion-of-amazon-stock-at-prices-inflated-by-prime-dark-patterns/?.tsrc=rss" target="_blank" rel="noopener">Shareholder Lawsuit Alleges Jeff Bezos Sold Nearly $37 Billion Of Amazon Stock At Prices Inflated By Prime “Dark Patterns”</a><small>12:37 UTC · legal</small></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/costco-vs-target-retail-stock-111400598.html?.tsrc=rss" target="_blank" rel="noopener">Costco vs. Target: Which Retail Stock Is the Better Bet for 2027?</a><small>11:14 UTC · earnings</small></li></ul><details><summary>Pełne wyniki każdego kroku</summary><h4>Newsy</h4><pre>{
+  &quot;checked&quot;: &quot;2026-12-24T17:54:54.629472+00:00&quot;,
+  &quot;moves&quot;: [
+    {
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;price&quot;: 1053.09,
+      &quot;prev_close&quot;: 1046.57,
+      &quot;pct&quot;: 0.62,
+      &quot;time&quot;: &quot;2026-12-24T17:54:52+00:00&quot;,
+      &quot;moving&quot;: false
+    }
+  ],
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;rss:d4a1be03-e459-3810-aa26-f8789b2d8fa0&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Value ETF IUSV Nearly Tripled $100,000 In 10 Years&quot;,
+      &quot;summary&quot;: &quot;The iShares Core S&amp;P U.S. Value ETF (IUSV) is a value fund, meant to own US companies priced cheaply against their profits and assets. Over the past decade, $100,000 in it became about $284,000 with every dividend reinvested. That beat safe Treasury bills easily, but an S&amp;P 500 fund, which holds the largest US companies, did better, and owners sat through a sharp fall on the way.&quot;,
+      &quot;link&quot;: &quot;https://www.trefis.com/stock/iusv/articles/638338/ishares-value-etf-iusv-over-10-years-what-100-000-became/2026-12-24?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:00:06+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;capital&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:efdcd8a3-09b1-33dc-83b1-7ab49e83ef24&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Dollar Tree Stock Rises 30% in 3 Months: What&#x27;s Next for Investors?&quot;,
+      &quot;summary&quot;: &quot;DLTR&#x27;s shares gain nearly 30% in three months, fueled by improving sales and multi-price expansion. Can attractive valuation support further upside?&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/dollar-tree-stock-rises-30-132100924.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T13:21:00+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:7c9ca740-ad93-369f-a210-aa9bd498e165&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;3 Stocks That Deserve a Spot on Wall Street\u2019s Nice List&quot;,
+      &quot;summary&quot;: &quot;Costco, JPMorgan Chase, and Caterpillar enter 2027 with strong earnings growth, solid backlogs, and member or client gains, positioning them as attractive investment candidates despite mixed 2026 share performance.&quot;,
+      &quot;link&quot;: &quot;https://www.marketbeat.com/articles/3-stocks-that-deserve-a-spot-on-wall-streets-nice-list/?utm_source=yahoofinance&amp;utm_medium=yahoofinance&amp;.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T13:10:00+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;earnings&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:3ec99817-4b6f-3c86-a726-664f4613d0bb&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Shareholder Lawsuit Alleges Jeff Bezos Sold Nearly $37 Billion Of Amazon Stock At Prices Inflated By Prime \u201cDark Patterns\u201d&quot;,
+      &quot;summary&quot;: &quot;An anonymous investor wants Delaware&#x27;s Court of Chancery to open Amazon&#x27;s internal files, and the target is Bezos&#x27;s stock sales. The records demand revisits a $2.5 billion Prime settlement and asks what executives knew while the shares kept selling.&quot;,
+      &quot;link&quot;: &quot;https://247wallst.com/investing/2026/12/24/shareholder-lawsuit-alleges-jeff-bezos-sold-nearly-37-billion-of-amazon-stock-at-prices-inflated-by-prime-dark-patterns/?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T12:37:08+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;legal&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:9481f722-2184-3424-889d-79d7e67d8b36&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Costco vs. Target: Which Retail Stock Is the Better Bet for 2027?&quot;,
+      &quot;summary&quot;: &quot;Costco and Target offer contrasting growth prospects for 2027. Stronger earnings momentum, valuation and stock performance are likely to determine which stock wins.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/costco-vs-target-retail-stock-111400598.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T11:14:00+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;earnings&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:433663ad-ca05-37ba-91fc-61c1e493a0dc&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Costco says it\u2019s slashing prices after tariff refunds to help strapped consumers. Which items can you snag on the cheap?&quot;,
+      &quot;summary&quot;: &quot;\u201cWe\u2019re trying to invest in the items that have the most impact on members and trying to put dollars back into things that can help the consumer.\u201d&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/economy/policy/articles/costco-says-slashing-prices-tariff-110000188.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T11:00:00+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;macro&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:4456789b-51df-3ff4-866d-ef1c0441bb30&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Target Stock Is Up 64% This Year \u2014 Store Makeover Pays Off, But $1.3B Tariff Windfall Clouds 2027&quot;,
+      &quot;summary&quot;: &quot;Target\u2019s sales rebound, but tariff refunds and rising costs loom.&quot;,
+      &quot;link&quot;: &quot;https://stocktwits.com/news-articles/markets/equity/target-stock-is-up-64-percent-this-year-store-makeover-tariff-windfall-clouds-2027/cNdk8x2RaJT?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T09:37:13+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;COST&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;macro&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:e93a13c0-1671-382c-8a09-d1c1a34ec095&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;COST&quot;,
+      &quot;title&quot;: &quot;Costco&#x27;s Membership Fee Growth Just Slowed Sharply. Should Investors Worry?&quot;,
+      &quot;summary&quot;: &quot;Membership fees grew -- just not as quickly as before.&quot;,
+      &quot;link&quot;: &quot;https://www.fool.com/investing/2026/12/</pre><h4>Wejscie</h4><pre>COST  Thu 2026-12-24 12:54 ET  opening-range breakout (15-minute range) on 5-minute bars (Yahoo, free, can lag), data to 12:54:52
+Opening range 9:30-9:45: high $1051.60, low $1048.14 (3 of 3 bars).
+TRIGGERED 12:25 PM at $1051.64: the 12:20 bar (bar 34) closed above the range high $1051.60 (+0.00%).
+That was 29 minutes ago; the last close is $1051.16 (12:45 bar). A late entry is a different trade: the price, the stop distance and the odds have moved.
+Nothing was placed.
+Next: set the stop and target BEFORE you buy: /trader-exit (exit.py plan --from trader/entry.json).
+Early close today at 1:00 p.m. (Christmas Eve): no new entries after 12:30.
+Wrote trader/entry.json (status triggered).</pre><h4>Stop i cel</h4><pre>Exit plan: COST long, Thu 2026-12-24, opening-range breakout on 5-minute bars
+  Entry         $1,051.64 at 12:25 PM (bar 34)
+  Stop          $1,049.87  opening-range midpoint: ($1,051.60 + $1,048.14) / 2 = $1049.87
+  Target        $1,055.18  2R (two times the risk)
+  Risk a share  $1.77 (0.17% of the entry)
+  Reward:risk   2.0
+  Flat by       12:55 ET, win or lose: no overnight hold
+Set before the entry. If price hits the stop, you are out; never move it further away.
+A stop is a plan, not a guarantee: a gap or a fast market can fill past it.
+Note: Flat-by 12:55: moved up for the 1:00 p.m. early close (Christmas Eve).
+Wrote trader/plan.json.
+Next: /trader-timemachine replays it, then /trader-budget sizes it to your max loss. Nothing was placed.</pre><h4>Wehikul czasu</h4><pre>timemachine.py: --until must be on the 5-minute grid and no later than 1:00 PM (an early close)</pre><h4>Swieza cena</h4><pre>COST   $1053.09 (+0.62% vs prev close $1046.57)  2026-12-24T17:54:54Z  [yahoo]
+Wrote 1 price(s) to trader/prices.json.
+Quotes are free, delayed and unofficial: for alerts only. Your broker&#x27;s price is the one that fills.</pre><h4>Budzet</h4><pre>COST buy, opening-range breakout, entry 1051.64 at 12:25 PM
+Stop 1049.87: opening-range midpoint. Target 1055.18: 2R (two times the risk).
+COST last 1053.09 (as of 12:54 New York) is above the plan&#x27;s entry 1051.64, so the risk is bigger: sized at 1053.09.
+Sized at 1053.09 (the latest price, above the plan&#x27;s entry). Risk 3.22 a share (entry 1053.09 minus stop 1049.87). Reward:risk 0.65.
+
+Limits (whole shares; the smallest one wins):
+  max loss      $10 max loss / 3.22 risk a share                             3 shares
+  position cap  75% of $1,000 = $750 / 1053.09                               0 shares  &lt;- binds
+  max order     $4,000 / 1053.09                                             3 shares
+  cash          budget $1,000 minus the $100 cash buffer = $900 / 1053.09    0 shares
+
+No order: one share of COST costs $1,053.09, more than your position cap limit (75% of $1,000 = $750 / 1053.09). No order.
+Education and tooling, not financial advice.</pre></details></article><article class="card"><header><h2>AVGO</h2><span class="badge bad">STOP: Ryzyko zablokowało zlecenie</span></header><p class="sub">Sygnał 12:10 PM po $401.03 · poziom $400.35</p><div class="grid"><div><span>Wejście</span><b>$401.03</b></div><div><span>Stop</span><b class="neg">$398.73</b></div><div><span>Cel (2.0R)</span><b class="pos">$405.63</b></div><div><span>Ryzyko / akcję</span><b>$2.30</b></div></div><h3>Zlecenie (konto PAPER, nie złożone)</h3><p class="ticket">KUP <b>1</b> AVGO, stop 398.73, cel 405.63 · max strata $2.30</p><p class="risk bad">Ryzyko: <b>BLOCK</b><br>· window: no new entries after 12:30 New York (it is 12:54)</p><h3>Newsy (24 h)</h3><p class="sub">Kurs $398.30 (-0.34% vs wczoraj)</p><ul class="news"><li><a href="https://www.fool.com/coverage/stock-market-today/2026/12/24/stock-market-midday-dec-24-markets-rally-on-u-s-china-trade-truce-extension/?.tsrc=rss" target="_blank" rel="noopener">Stock Market Midday, Dec. 24: Markets Rally on U.S.-China Trade Truce Extension</a><small>17:40 UTC</small></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/michael-burry-bets-big-broadcom-173847280.html?.tsrc=rss" target="_blank" rel="noopener">Michael Burry Bets Big on Broadcom Stock After Rival Exit</a><small>17:38 UTC</small></li><li><a href="https://finance.yahoo.com/technology/ai/articles/michael-burry-buys-broadcom-stock-173700473.html?.tsrc=rss" target="_blank" rel="noopener">Michael Burry Buys Broadcom Stock, Calling It a &#x27;Natural Winner&#x27; in AI</a><small>17:37 UTC</small></li><li><a href="https://finance.yahoo.com/technology/ai/articles/broadcoms-latest-upgrade-reveals-overlooked-164821112.html?.tsrc=rss" target="_blank" rel="noopener">Broadcom&#x27;s Latest Upgrade Reveals an Overlooked Strength</a><small>16:48 UTC · analyst</small></li><li><a href="https://www.trefis.com/stock/ilcg/articles/638351/100-000-in-ilcg-growth-etf-became-461-000-could-you-hold/2026-12-24?.tsrc=rss" target="_blank" rel="noopener">$100,000 In ILCG Became $461,000. Could You Hold?</a><small>16:40 UTC</small></li></ul><details><summary>Pełne wyniki każdego kroku</summary><h4>Newsy</h4><pre>{
+  &quot;checked&quot;: &quot;2026-12-24T17:54:55.542053+00:00&quot;,
+  &quot;moves&quot;: [
+    {
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;price&quot;: 398.3,
+      &quot;prev_close&quot;: 399.65,
+      &quot;pct&quot;: -0.34,
+      &quot;time&quot;: &quot;2026-12-24T17:54:52+00:00&quot;,
+      &quot;moving&quot;: false
+    }
+  ],
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;rss:8e63ccd8-0196-32ab-9883-9f51e2f263f5&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;Stock Market Midday, Dec. 24: Markets Rally on U.S.-China Trade Truce Extension&quot;,
+      &quot;summary&quot;: &quot;On Dec. 24, 2026, stocks extend gains as the broader market pushes higher before the holiday break.&quot;,
+      &quot;link&quot;: &quot;https://www.fool.com/coverage/stock-market-today/2026/12/24/stock-market-midday-dec-24-markets-rally-on-u-s-china-trade-truce-extension/?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:40:05+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:847acdc1-7147-39e4-a834-3ec1341f7928&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;Michael Burry Bets Big on Broadcom Stock After Rival Exit&quot;,
+      &quot;summary&quot;: &quot;Burry&#x27;s latest investment exposes a surprising contradiction in AI.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/markets/stocks/articles/michael-burry-bets-big-broadcom-173847280.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:38:47+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:9ccbd7fb-56c2-3f50-96ad-e5fa350bd821&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;Michael Burry Buys Broadcom Stock, Calling It a &#x27;Natural Winner&#x27; in AI&quot;,
+      &quot;summary&quot;: &quot;Broadcom edged 0.07% lower Thursday, a day after the investor disclosed common shares and long-dated call options.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/michael-burry-buys-broadcom-stock-173700473.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T17:37:00+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:be4aed2f-1dbb-3ff3-b333-c206400a4018&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;Broadcom&#x27;s Latest Upgrade Reveals an Overlooked Strength&quot;,
+      &quot;summary&quot;: &quot;An overlooked financial strength is shaping Broadcom&#x27;s growth outlook.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/broadcoms-latest-upgrade-reveals-overlooked-164821112.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:48:21+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [
+        &quot;analyst&quot;
+      ],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:17f00453-1b22-3bfe-bb32-27e3a7e41362&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;$100,000 In ILCG Became $461,000. Could You Hold?&quot;,
+      &quot;summary&quot;: &quot;ILCG is an iShares fund that trades like a single share. It holds US companies expected to grow faster than most, which usually cost more for what they earn. Since its record in early October it has fallen as much as a fifth, yet over ten years $100,000 in it grew to about $461,000 with dividends reinvested. If much of your savings is in it, the question is whether you could sit through its 2022 fall again.&quot;,
+      &quot;link&quot;: &quot;https://www.trefis.com/stock/ilcg/articles/638351/100-000-in-ilcg-growth-etf-became-461-000-could-you-hold/2026-12-24?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:40:05+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:722d8981-823d-3079-89c2-d054b1709eca&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;Not Nvidia. Not Broadcom. Here\u2019s My Top AI Chip Stock to Buy Ahead of 2027&quot;,
+      &quot;summary&quot;: &quot;Micron\u2019s valuation makes the stock look like a steal right now.&quot;,
+      &quot;link&quot;: &quot;https://www.fool.com/investing/2026/12/24/not-nvidia-not-broadcom-here-s-my-top-ai-chip-stock-to-buy-ahead-of-2027/?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:20:02+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:efb413b2-c6c4-354e-9669-d6798de0f09a&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;SpaceX (SPCX) Plans $250 Billion 2027 Chip Order As Its Biggest AI Bet Yet&quot;,
+      &quot;summary&quot;: &quot;Space Exploration Technologies (NasdaqGS:SPCX) has agreed to purchase US$250b of Nvidia chips for delivery in 2027. The planned order size would make SpaceX Nvidia&#x27;s largest single customer based on the projected 2027 allocation. Roughly one third of Nvidia&#x27;s anticipated 2027 sales have been earmarked for SpaceX under this chip supply plan. SpaceX is also working with Broadcom on a custom AI processor that could reduce its long term reliance on Nvidia hardware. This US$250b Nvidia chip order...&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/spacex-spcx-plans-250-billion-160756850.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:07:56+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:a121d8ba-d137-33d8-b647-0b676caab4fd&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;AVGO&quot;,
+      &quot;title&quot;: &quot;Broadcom&#x27;s AI Growth Accelerates: Can NVDA and MRVL Slow it?&quot;,
+      &quot;summary&quot;: &quot;AVGO&#x27;s accelerating AI semiconductor demand, expanding custom XPU portfolio and networking innovations strengthen its growth prospects.&quot;,
+      &quot;link&quot;: &quot;https://finance.yahoo.com/technology/ai/articles/broadcoms-ai-growth-accelerates-nvda-160200525.html?.tsrc=rss&quot;,
+      &quot;time&quot;: &quot;2026-12-24T16:02:00+00:00&quot;,
+      &quot;touches&quot;: [
+        &quot;AVGO&quot;
+      ],
+      &quot;tags&quot;: [],
+      &quot;new&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;rss:42b290c5-9933-3fb1-bc8d-b2c5b8455969&quot;,
+      &quot;source&quot;: &quot;Yahoo Finance&quot;,
+      &quot;kind&quot;: &quot;headline&quot;,
+      &quot;ticker&quot;: &quot;A</pre><h4>Wejscie</h4><pre>AVGO  Thu 2026-12-24 12:54 ET  opening-range breakout (15-minute range) on 5-minute bars (Yahoo, free, can lag), data to 12:54:54
+Opening range 9:30-9:45: high $400.35, low $397.12 (3 of 3 bars).
+TRIGGERED 12:10 PM at $401.03: the 12:05 bar (bar 31) closed above the range high $400.35 (+0.17%).
+That was 44 minutes ago; the last close is $398.46 (12:45 bar). A late entry is a different trade: the price, the stop distance and the odds have moved.
+Nothing was placed.
+Next: set the stop and target BEFORE you buy: /trader-exit (exit.py plan --from trader/entry.json).
+Early close today at 1:00 p.m. (Christmas Eve): no new entries after 12:30.
+Wrote trader/entry.json (status triggered).</pre><h4>Stop i cel</h4><pre>Exit plan: AVGO long, Thu 2026-12-24, opening-range breakout on 5-minute bars
+  Entry         $401.03 at 12:10 PM (bar 31)
+  Stop          $398.73  opening-range midpoint: ($400.35 + $397.12) / 2 = $398.735, rounded down
+  Target        $405.63  2R (two times the risk)
+  Risk a share  $2.30 (0.57% of the entry)
+  Reward:risk   2.0
+  Flat by       12:55 ET, win or lose: no overnight hold
+Set before the entry. If price hits the stop, you are out; never move it further away.
+A stop is a plan, not a guarantee: a gap or a fast market can fill past it.
+Note: Flat-by 12:55: moved up for the 1:00 p.m. early close (Christmas Eve).
+Wrote trader/plan.json.
+Next: /trader-timemachine replays it, then /trader-budget sizes it to your max loss. Nothing was placed.</pre><h4>Wehikul czasu</h4><pre>timemachine.py: --until must be on the 5-minute grid and no later than 1:00 PM (an early close)</pre><h4>Swieza cena</h4><pre>AVGO   $398.39 (-0.31% vs prev close $399.65)  2026-12-24T17:54:54Z  [yahoo]
+Wrote 1 price(s) to trader/prices.json.
+Quotes are free, delayed and unofficial: for alerts only. Your broker&#x27;s price is the one that fills.</pre><h4>Budzet</h4><pre>AVGO buy, opening-range breakout, entry 401.03 at 12:10 PM
+Stop 398.73: opening-range midpoint. Target 405.63: 2R (two times the risk).
+Sized at 401.03 (the plan&#x27;s entry). Risk 2.30 a share (entry 401.03 minus stop 398.73). Reward:risk 2.00.
+
+Limits (whole shares; the smallest one wins):
+  max loss      $10 max loss / 2.30 risk a share                             4 shares
+  position cap  75% of $1,000 = $750 / 401.03                                1 shares  &lt;- binds
+  max order     $4,000 / 401.03                                              9 shares
+  cash          budget $1,000 minus the $100 cash buffer = $900 / 401.03     2 shares
+
+Size: 1 shares of AVGO = $401.03 at 401.03. Max loss at the stop: 1 x 2.30 = $2.30.
+A stop is an order, not a promise: in a fast market it can fill below 398.73.
+
+Proposed bracket order (place_stock_order arguments, nothing has been placed):
+  buy 1 AVGO, market, day, take-profit 405.63, stop-loss 398.73
+Flat by 12:55 New York: anything still open then gets closed (trader-alerts rings, trader-broker flatten).
+
+Next: trader-risk checks it, then trader-broker asks you yes or no.
+Education and tooling, not financial advice.
+Wrote 1 proposed bracket order to trader/orders.json</pre><h4>Ryzyko</h4><pre>WARNING: early close at 1:00 p.m. today (Christmas Eve): no new entries after 12:30
+
+BLOCK #1 buy AVGO 1 shares, entry
+          entry 401.03 (the plan&#x27;s entry), stop 398.73, target 405.63: risk 2.30 a share
+          max loss $2.30 (limit $10), reward:risk 2.00 (min 1)
+          today before this: 0 of 1 trades, $0 of $20 daily loss
+        - window: no new entries after 12:30 New York (it is 12:54)
+
+0 passed, 1 blocked at 2026-12-24 12:54 New York. Cash after the passed orders: $1,000 (paper account).
+Blocked orders do not go to the broker. Fix the order or your rules, then check again.
+Education and tooling, not financial advice.</pre></details></article><footer>Limity: max strata $10.00 na transakcję, $20.00 dziennie, wejścia 09:45–15:30 NY, konto PAPER.<br>Wszystkie liczby liczą skrypty skilli (zwykły kod, bez AI). Dane Yahoo są darmowe i opóźnione. Narzędzie edukacyjne, nie porada inwestycyjna. Większość day traderów traci pieniądze.</footer>
+<script>try{var s=document.getElementById('scanage'),u=s.dataset.utc;if(u){var m=Math.round((Date.now()-new Date(u))/60000),
+ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})),t=ny.getHours()*60+ny.getMinutes(),wd=ny.getDay(),
+hm=function(x){x=(x||'').split(':');return x.length<2?-1:(+x[0])*60+(+x[1])},
+open=wd>0&&wd<6&&t>=hm(s.dataset.from)+30&&t<=hm(s.dataset.to);document.getElementById('scanmin').textContent='('+(m<120?m+' min':Math.round(m/60)+' godz.')+' temu)';
+if(open&&m>30){s.className='risk bad';s.insertAdjacentHTML('beforeend','<br><b>Brak skanu od ponad 30 min w trakcie sesji. Dane na tej stronie są nieaktualne.</b>')}}
+else{s.className='risk bad'}}catch(e){}
+try{document.getElementById('pl').textContent=new Date('2026-12-25T23:32:49Z').toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}catch(e){}</script>
+</body></html>
